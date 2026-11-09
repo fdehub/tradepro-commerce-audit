@@ -1,0 +1,229 @@
+/**
+ * TradePro 移动端 (Mobile Web App) 专属独立样式表
+ * 严格对齐 Axure 2175334 轻奢纯白电商原型设计规范
+ * 仅在手机端 (<= 768px) 或移动模拟器环境下激活
+ */
+@media (max-width: 768px) {
+    .tp-mobile-only {
+        display: block !important;
+        width: 100% !important;
+    }
+    .tp-desktop-only {
+        display: none !important;
+    }
+}
+
+/* 移动端基础容器 */
+.tp-mobile-only .tp-m-container {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--tp-text);
+    background: var(--tp-bg);
+    min-height: 100vh;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* 移动端顶栏搜索胶囊 */
+.tp-mobile-only .tp-m-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: var(--tp-bg-soft);
+    backdrop-filter: blur(15px);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(128,128,128,0.2);
+}
+.tp-mobile-only .tp-m-search-capsule {
+    flex: 1;
+    height: 40px;
+    background: var(--tp-bg); border: 1px solid rgba(128,128,128,0.25);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+}
+.tp-mobile-only .tp-m-search-capsule input {
+    border: none;
+    background: transparent;
+    color: var(--tp-text);
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+}
+
+/* 移动端底部 5 大 Tab 导航栏 (纯白轻奢质感) */
+.tp-mobile-only .tp-m-tabbar,
+.tp-mobile-only #tp-mobile-tabbar,
+.tp-mobile-only .tp-m-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(56px + env(safe-area-inset-bottom));
+    background: var(--tp-bg-soft);
+    border-top: 1px solid rgba(128,128,128,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 9999;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+    box-sizing: border-box;
+}
+
+.tp-mobile-only .tp-m-tab-item,
+.tp-mobile-only .tp-m-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--tp-text); opacity: 0.7;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+}
+.tp-mobile-only .tp-m-tab-item.active,
+.tp-mobile-only .tp-m-nav-item.active {
+    color: var(--tp-primary);
+    font-weight: 700;
+}
+.tp-mobile-only .tp-m-tab-item svg,
+.tp-mobile-only .tp-m-nav-item svg {
+    width: 22px;
+    height: 22px;
+}
+.tp-mobile-only .tp-m-tab-label {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* 购物车角标 */
+.tp-mobile-only .tp-m-tab-badge {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    background: #e11d48;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 1px 5px;
+    border-radius: 8px;
+    min-width: 14px;
+    text-align: center;
+}
+
+/* 移动端 10 大频道金刚区导航 (Grid Nav) */
+.tp-m-grid-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 12px 6px !important;
+    padding: 16px 12px !important;
+    text-align: center !important;
+}
+.tp-m-grid-item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-decoration: none !important;
+    color: var(--tp-text) !important;
+    gap: 6px !important;
+}
+.tp-m-grid-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 20px !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+    transition: transform 0.15s ease !important;
+}
+.tp-m-grid-item:active .tp-m-grid-icon {
+    transform: scale(0.92) !important;
+}
+.tp-m-grid-label {
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    color: var(--tp-text) !important;
+    white-space: nowrap !important;
+}
+
+/* 营销专区双列卡片 */
+.tp-m-promo-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    padding: 0 12px 14px !important;
+}
+.tp-m-promo-card {
+    padding: 12px 14px !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+}
+
+/* 移动端与平板半屏向上滑动抽屉 (Half-Modal Drawer) */
+.tp-m-drawer-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.tp-m-drawer-overlay.active {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+.tp-m-drawer-body {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--tp-bg, #ffffff);
+    color: var(--tp-text, #111827);
+    border-radius: 20px 20px 0 0;
+    z-index: 10001;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.15);
+}
+.tp-m-drawer-overlay.active .tp-m-drawer-body {
+    transform: translateY(0) !important;
+}
+.tp-m-drawer-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.tp-m-drawer-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+    -webkit-overflow-scrolling: touch;
+}
+.tp-m-drawer-footer {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(128, 128, 128, 0.15);
+    background: var(--tp-bg, #ffffff);
+}

@@ -1,0 +1,146 @@
+/**
+ * TradePro iPad / 平板端专属独立样式表
+ * “放大版移动端 Web App” (769px ~ 1024px)
+ * 采用大触控区、全宽均匀底栏、优雅轻奢质感
+ */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .tp-desktop-only {
+        display: none !important;
+    }
+    .tp-mobile-only {
+        display: block !important;
+        width: 100% !important;
+    }
+    
+    /* iPad 平板端容器 */
+    .tp-mobile-only .tp-m-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative !important;
+        padding-bottom: 85px !important;
+        box-sizing: border-box !important;
+    }
+    
+    /* iPad 平板端顶栏搜索胶囊 */
+    .tp-mobile-only .tp-m-header {
+        width: 100% !important;
+        max-width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        transform: none !important;
+        padding: 12px 24px !important;
+        box-sizing: border-box !important;
+    }
+    .tp-mobile-only .tp-m-search-capsule {
+        height: 44px !important;
+        border-radius: 22px !important;
+    }
+    
+    /* iPad 平板端底部 5 大 Tab 导航栏：100% 满宽均匀自适应分布，绝无两边黑空 */
+    .tp-mobile-only .tp-m-tabbar,
+    .tp-mobile-only #tp-mobile-tabbar,
+    .tp-mobile-only .tp-m-nav {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        transform: none !important;
+        height: calc(64px + env(safe-area-inset-bottom)) !important;
+        padding-bottom: env(safe-area-inset-bottom) !important;
+        background: rgba(18, 18, 18, 0.98) !important;
+        backdrop-filter: blur(20px) !important;
+        border-top: 1px solid #262626 !important;
+        z-index: 9999 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-around !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+    
+    .tp-mobile-only .tp-m-tab-item,
+    .tp-mobile-only .tp-m-nav-item {
+        flex: 1 1 0% !important;
+        width: 20% !important;
+        height: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        color: #888888 !important;
+        text-decoration: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+    
+    .tp-mobile-only .tp-m-tab-item svg,
+    .tp-mobile-only .tp-m-nav-item svg {
+        width: 24px !important;
+        height: 24px !important;
+    }
+    .tp-mobile-only .tp-m-tab-label,
+    .tp-mobile-only .tp-m-nav-label {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.3px !important;
+        line-height: 1.2 !important;
+    }
+    
+    /* 购物车徽标对齐 */
+    .tp-mobile-only .tp-m-tab-badge {
+        position: absolute !important;
+        top: -6px !important;
+        right: -10px !important;
+        background: var(--tp-primary) !important;
+        color: var(--tp-primary-text) !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        padding: 2px 6px !important;
+        border-radius: 10px !important;
+        min-width: 16px !important;
+        text-align: center !important;
+    }
+    
+    /* iPad 详情页底部购买操作栏全宽 */
+    .tp-mobile-only .tp-m-pdp-action-bar,
+    .tp-mobile-only #tp-sku-drawer,
+    .tp-mobile-only #tp-publish-drawer {
+        width: 100% !important;
+        max-width: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        transform: none !important;
+    }
+    
+    /* iPad 平板端商品流自适应 3 列大触控卡片 */
+    .tp-mobile-only .tp-m-product-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 16px !important;
+        padding: 16px !important;
+    }
+
+    /* iPad 平板端秒杀专区转为 4 列平铺大卡片 */
+    .tp-mobile-only .tp-m-flash-track {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        overflow-x: visible !important;
+        gap: 14px !important;
+    }
+    .tp-mobile-only .tp-m-flash-track .tp-m-flash-card {
+        flex: none !important;
+        width: 100% !important;
+    }
+
+    /* iPad 平板端品牌直供转为 4 列横排 */
+    .tp-mobile-only .tp-m-brand-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 14px !important;
+    }
+}
+

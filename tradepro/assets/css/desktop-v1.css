@@ -1,0 +1,28 @@
+/**
+ * TradePro 桌面端 (PC Web 大屏电商) 专属独立样式表
+ * 仅在 PC 桌面端 (>= 1025px) 或宽屏环境下激活
+ */
+@media (min-width: 1025px) {
+    .tp-desktop-only {
+        display: block !important;
+    }
+    .tp-mobile-only,
+    .tp-ipad-only {
+        display: none !important;
+    }
+}
+
+/* 桌面端基础样式 */
+.tp-desktop-only {
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--tp-text);
+    background-color: var(--tp-bg);
+}
+
+/* 隐藏桌面端多余移动挂件 */
+.tp-desktop-only .tp-m-header,
+.tp-desktop-only .tp-m-nav,
+.tp-desktop-only .tp-m-pdp-action-bar,
+.tp-desktop-only #tp-sku-drawer {
+    display: none !important;
+}

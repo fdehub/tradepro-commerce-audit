@@ -1,0 +1,84 @@
+# ==============================================================================
+# TradePro Commerce & Python Audit Platform - .gitignore
+# ==============================================================================
+
+# 1. 本地集成运行环境与官方 WordPress 内核 (保持仓库轻量纯粹，只追踪核心定制代码)
+local_env/
+wordpress/
+wp-admin/
+wp-includes/
+wp-config.php
+wp-config-sample.php
+
+# 2. 媒体上传、大文件与 SQLite 本地数据库文件
+wp-content/uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.tar
+*.tar.gz
+*.zip
+*.7z
+
+# 3. 历史敏感运维与归档目录 (杜绝敏感历史凭证外泄)
+_archive/
+backups/
+temp_extract/
+scratch/
+
+# 4. 临时抓取日志与调试文本
+colors.txt
+pdp.html
+test.html
+out.txt
+audit_analysis_output.txt
+*.log
+
+# 4.1 根目录一次性历史辅助与调试脚本 (核心质检工具已全部规范归集至 tools/ 目录，文档归集至 docs/ 目录)
+/*.py
+!/tools/*.py
+/*.ps1
+/TradePro*.md
+/项目*.md
+
+# 5. Python 编译缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 6. 编辑器与操作系统专属生成项
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# 7. 密钥与私密配置
+.env
+.env.*
+*.pem
+*.key
