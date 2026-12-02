@@ -1,281 +1,210 @@
-# TradePro 跨境交易系统与 Python AST 自动化体验质检平台
-> **TradePro E-Commerce System & Python-Driven UX Quality Gate Platform**  
-> *“以高转化移动端交易链路为骨架，以代码级自动化质量门禁为护城河。”*
+# TradePro：移动端购物流重构与 Vibe Coding 自动化体验验收实践
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Quality Gate: Passed](https://img.shields.io/badge/Quality%20Gate-100%25%20Passed-success.svg)](#-体验质检体系-python-ast--e2e-双层验收门禁)
-[![Architecture: Dual-Core](https://img.shields.io/badge/Architecture-Decoupled%20Dual--Core-orange.svg)](#-系统架构与业务动线全景)
-[![Python: 3.8+](https://img.shields.io/badge/Python-3.8%2B-blue.svg)](#-13-套-python-自动化质检工具矩阵)
-[![Status: Production Ready](https://img.shields.io/badge/Status-Production%20Ready-brightgreen.svg)](#)
+> **Mobile Conversion UX Prototype & Vibe-Coding QA Playbook**  
+> 产品经理定体验标准，用 Vibe Coding 写轻量自动化巡检脚本，替代低效人肉走查。
 
----
-
-## 📌 项目定位与核心价值 (Executive Summary)
-
-**TradePro** 是一套专为欧美 DTC 跨境品牌出海设计的高性能轻奢独立站交易引擎，结合了**高转化移动端交互重构**与**独创的代码级 Python 体验自动化验收流水线**。
-
-在传统跨境电商开发中，独立站常面临两大痛点：
-1. **转化漏斗严重流失（体验端）**：大量独立站过度依赖臃肿的第三方页面构建器（如 Elementor）与复杂的通用插件，页面加载动辄产生 150+ 次数据库查询，移动端交互链路冗长（从浏览到完成加购需经过 4~5 次全屏跳转），导致 Meta / TikTok 广告买量投放中产生极高的跳出率。
-2. **“假交互”与交付死角（工程端）**：交付过程中常存在点击无响应的“死按钮（Dead Button）”、指向 `#` 的空链接、仅返回 Mock 假成功却未真正入库的伪接口，以及随手硬编码导致的“黑底黑字”视觉崩塌。传统人工测试不仅效率低下，且漏测率高达 40% 以上。
-
-为了终结上述痛点，本项目确立了**两大技术与产品突破**：
-* 📱 **高转化移动端交易动线（Mobile-First Conversion Engine）**：深度重构了底部多规格选品抽屉（`mobile-sku-drawer.php`）与独立多通道收银台（`template-cashier.php`），支持 Stripe 信用卡与 PayPal 沙箱/正式双模一键切换与防重幂等保障，将移动端加购决策缩短至 1 步闭环。
-* 🛡️ **代码级产品体验自动化验收门禁（Automated UX Quality Gates）**：自主研发 **13 套基于 Python AST 与静态扫描的体验质检工具**，在发布前扫描 DOM 树、事件挂载、样式突变与后端持久化逻辑，精准**清零 26 处 Dead Button、6 处空链接，收敛 52 处 JS 样式突变与 717 处硬编码色值**，达成“零死链、零假交互、高内聚”的交付。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Perspective: PM / FDE](https://img.shields.io/badge/Perspective-PM%20%2F%20FDE-0f172a.svg)](#6-关于作者)
+[![Focus: Mobile UX Redesign](https://img.shields.io/badge/Focus-Mobile%20UX%20Redesign-2563eb.svg)](tradepro/template-parts/mobile/mobile-sku-drawer.php)
+[![QA Toolkit: 13 Python Scripts](https://img.shields.io/badge/QA%20Toolkit-13%20Python%20Scripts-10b981.svg)](tools/run_all_audits.py)
 
 ---
 
-## 🏛️ 系统架构与业务动线全景
+## 1. 项目定位与背景（明确原型边界）
 
-系统采用**“高奢响应式前端主题 (`tradepro`) + 独立自研中台引擎 (`tradepro-core`)”**双核解耦架构，结合双写同步索引（`wp_posts` + 专用高性能表 `wp_tp_orders`），实现毫秒级报表检索与极致流畅的购物体验。
+**本项目是一个用于验证「移动端购物体验重构」与「自动化前端体验验收流程」的产品原型与质检实践仓库。**
 
-### 1. 跨境高转化交易动线架构图 (High-Conversion Checkout Flow)
+项目基于 WordPress 轻量定制主题（`tradepro`）与后台演示插件（`tradepro-core`）搭建；仓库中的收银台页面（[`template-cashier.php`](tradepro/template-cashier.php)）用于多支付方式的前端交互与沙箱模拟流转演示，**不涉及真实跨境支付清算或高并发后端存储架构**。
+
+在项目推进与迭代过程中，我聚焦解决了两个非常实际的产品交付痛点：
+
+1. **买量移动端转化流失（体验痛点）**：跨境广告落地页以手机端竖屏单手操作为主。传统网页直接缩放到手机上，用户在选择材质/尺寸规格、领券、加购时需要在长页面里上下反复翻找，或经历多次整页跳转才能到达结算页；底部操作栏也容易被手机浏览器工具栏遮挡，决策成本高、跳出严重。
+2. **Vibe Coding 搭原型极易遗留“隐蔽体验坑”（验收痛点）**：借助 AI 快速搭建和迭代前端页面时，页面视觉往往看起来完整，但实际点击走查经常藏着**点不动、无反馈的死按钮**、**`href="#"` 空链接**、**未提示成功与否的假交互**，以及**随手写死行内样式和十六进制色值导致切主题撞色（如“黑底黑字”看不见字）**。如果完全靠产品经理人肉一页页点过去，耗时极长且非常容易漏掉角落问题。
+
+---
+
+## 2. 核心亮点 ① — 移动端极简购物流重构
+
+### 从买量用户流失痛点出发的设计取舍
+
+针对移动广告落地页“首屏决胜负、单手快速决策”的诉求，我将原本割裂的多页选品与加购链路收口为**“底部安全区常驻触发 + 单手半屏动态抽屉 + 精简结账演示流”**：
+
+* **少跳转**：加购留在当前商详页内异步完成并更新角标，不强行打断用户继续浏览；
+* **单手可操作**：高频动作（选颜色材质、选尺寸、调数量、确认提交）全部下沉至下半屏拇指热区；
+* **少干扰**：领券与促销规则从页面主视觉剥离，同样收进按需拉起的底部半屏抽屉中。
+
+### 交互流程对比图
 
 ```mermaid
 flowchart TD
-    subgraph 流量入口与移动选品 ["📱 流量入口与极速选品 (Mobile-First Funnel)"]
-        A["Meta / TikTok Ads 投放流量"] --> B["商品详情页 (PDP) 沉浸式视口"]
-        B --> C["点击底部常驻热区: [立即购买 / 选规格]"]
-        C --> D["唤起底部半屏 SKU 动态抽屉 (mobile-sku-drawer.php)"]
-        D --> E["动态规格联动: 材质 / 颜色 Swatch / 尺寸 / 数量"]
-        E --> F["AJAX 0 刷新实时回写购物车角标 (Cart Badge +1)"]
+    subgraph BEFORE ["重构前：传统多页割裂选品链路"]
+        A1["广告落地 PC 缩放商详页"] --> A2["上下反复翻找规格与促销参数"]
+        A2 --> A3["点选加购后整页跳转购物车页"]
+        A3 --> A4["再跳转多步长表单结账页"]
+        A4 --> A5["操作打断多 / 手机底部易遮挡导致流失"]
     end
 
-    subgraph 独立收银台与结算 ["💳 独立多通道收银台 (template-cashier.php)"]
-        F --> G["直达轻量级独立收银台"]
-        G --> H{"支付通道选择 (支持沙箱Mock / 正式一键切换)"}
-        H -->|Stripe 信用卡| I1["Stripe Elements 3D Secure 授权 / 模拟网关"]
-        H -->|PayPal 钱包| I2["PayPal Checkout 智能网关"]
-        H -->|跨境扫码支付| I3["微信支付 / 支付宝国际版"]
-        I1 --> J["防重防抖控制 + 基于 Order Token 幂等校验"]
-        I2 --> J
-        I3 --> J
+    subgraph AFTER ["重构后：单手半屏抽屉 + 精简结账演示流"]
+        B1["广告落地移动端商详页 (view-pdp.php)"] --> B2["底部安全区常驻热区: 加入购物袋 / 立即购买"]
+        B2 --> B3["唤起单手半屏动态 SKU 抽屉 (mobile-sku-drawer.php)"]
+        B3 --> B4["半屏拇指区完成材质 / 尺寸 / 数量选择"]
+        B4 -->|加入购物袋| B5["不跳转页面: 异步加购 + 角标更新 + tpMToast 反馈"]
+        B4 -->|立即购买| B6["精简移动端确认订单页 (view-checkout.php)"]
+        B6 --> B7["沙箱交互演示收银台 (template-cashier.php)"]
+        B7 --> B8["订单确认结果页 (template-thankyou.php)"]
     end
 
-    subgraph 数据对账与运营闭环 ["📊 数据闭环与中台履约 (TradePro Core)"]
-        J --> K["订单支付完成 (Thank You 结果页)"]
-        K --> L["数据双写引擎: 同步写入 wp_posts 与专用加速表 wp_tp_orders"]
-        L --> M["后台订单履约中心 (tp_orders 实时状态变更)"]
-        L --> N["财务总览与数据大屏 (实时 GMV / 转化漏斗 / 0ms 聚合分析)"]
-    end
-
-    style D fill:#2563eb,stroke:#1d4ed8,stroke-width:2px,color:#fff
-    style G fill:#0f172a,stroke:#334155,stroke-width:2px,color:#fff
-    style J fill:#10b981,stroke:#059669,stroke-width:2px,color:#fff
-    style L fill:#8b5cf6,stroke:#6d28d9,stroke-width:2px,color:#fff
+    style A5 fill:#fee2e2,stroke:#ef4444,color:#991b1b
+    style B3 fill:#2563eb,stroke:#1d4ed8,color:#ffffff
+    style B5 fill:#ecfdf5,stroke:#10b981,color:#065f46
+    style B7 fill:#0f172a,stroke:#334155,color:#ffffff
 ```
 
----
+### 关键页面与交互拆解
 
-## 🚀 核心落地成果 ①：跨境移动端高转化交易链路重构
-
-### 1. 底部多规格 SKU 动态选品抽屉 (`mobile-sku-drawer.php`)
-* **拇指热区与防遮挡自适应**：
-  * 常驻于移动设备底部视口安全区（`bottom: env(safe-area-inset-bottom)`），杜绝 iOS Safari 底部操作栏遮挡；
-  * 相比传统 PC 网页在移动端缩放展示的蹩脚体验，抽屉以 Bottom-Sheet 半屏滑出，支持单手 0 压力完成决策。
-* **多维变体实时联动计算**：
-  * 材质（Fabric）、色系（Swatch）、尺寸（Size）按钮支持双向响应绑定；
-  * 选中变体即时联动上方预览缩略图、库存状态（In-Stock / Low-Stock）与动态价格核算。
-* **极速异步加购（0-Reload Flow）**：
-  * 点击“确认加购”直接触发防抖 AJAX 写入 Session，右下角与顶栏购物袋角标即时递增，配合原生微动效反馈，缩短决策动线 75% 以上。
-
-### 2. 独立多通道收银台 (`template-cashier.php`)
-* **解耦臃肿的第三方结账插件**：
-  * 完全剔除臃肿冗余的通用电商结算脚本，页面整体体积缩减至 150KB 以内，秒级完成首屏加载。
-* **双模通道（Sandbox Mock / Production Gateway）一键切换**：
-  * **沙箱模拟模式 (Mock Sandbox)**：提供全流程的模拟微信扫码、模拟支付宝回执、模拟 Stripe 信用卡授权及 PayPal 沙箱回调，便于无真实商户 Key 环境下的快速联调、演示与测试。
-  * **正式生产模式 (Live Gateway)**：平滑调用真实 Stripe / PayPal API 凭据，支持 3D-Secure 银行验证与多币种自动汇率折算。
-* **防重幂等与弱网重试保障**：
-  * 客户端提交瞬间锁定支付按钮进入 `loading` 状态，彻底杜绝短时间内重复点击；
-  * 服务端基于订单 Hash Token 进行严格幂等过滤，保证同一笔订单绝不会发生二次扣款。
-* **数据双写与分析对账**：
-  * 订单创建即触发 `sync_single_order` 钩子，将订单数据镜像同步到建立聚集索引的专用 SQL 数据表 `wp_tp_orders`，使运营与财务报表统计耗时从 7ms 降至 0.8ms 以下。
+1. **移动端商详底部热区与防遮挡适配**（[`tradepro/template-parts/mobile/view-pdp.php`](tradepro/template-parts/mobile/view-pdp.php)）
+   * 底部固定操作栏整合了「客服 / 店铺 / 收藏」快捷图标与「加入购物袋 / 立即购买」双胶囊主按钮，并通过 `env(safe-area-inset-bottom)` 预留底部安全区高度，避免在 iOS/Android 全面屏上被系统手势条遮挡；
+   * 商详主流程中的“领券”与“促销规则”点击后各自拉起独立的底部半屏抽屉（`#tp-m-coupon-drawer`、`#tp-m-promo-drawer`），让主页面信息密度保持克制。
+2. **单手可操作的底部半屏动态 SKU 抽屉**（[`tradepro/template-parts/mobile/mobile-sku-drawer.php`](tradepro/template-parts/mobile/mobile-sku-drawer.php)）
+   * 抽屉容器以半屏浮层滑出（`max-height: 85vh`），顶部紧凑回显当前商品缩略图、价格、现货状态与已选规格文案；
+   * 材质/色系（原木、黑胡桃、洞石）、尺寸规格（标准/豪华/高定）及限购数量步进器（1~10 件）集中在下半屏拇指可达区域，点击“加入购物袋”或“立即购买”时共享同一套规格选择交互，按意图分流执行；
+   * 选中态样式放弃 JS 硬写行内背景色，统一改为 `.m-sku-tag.active` 原子类配合 `--tp-primary` 等主题变量，避免深浅配色切换时标签文字撞色；确认后统一触发 `tpMToast` 即时提示并刷新 `[data-cart-count]` 购物袋角标。
+3. **精简结账与收银台演示流程**（[`tradepro/template-parts/mobile/view-checkout.php`](tradepro/template-parts/mobile/view-checkout.php)、[`tradepro/template-cashier.php`](tradepro/template-cashier.php)、[`tradepro/template-thankyou.php`](tradepro/template-thankyou.php)）
+   * 移动端确认订单页（`view-checkout.php`）采用单屏卡片收口结构：收货地址卡片点击即可在抽屉中修改，向下依次为商品明细、可用优惠券扣减与运费实付汇总；
+   * 演示版收银台（`template-cashier.php`）还原了 15 分钟支付倒计时、多支付方式 Tab 面板切换（微信扫码、支付宝、信用卡、PayPal、银行转账/货到付款的交互演示与沙箱按钮）、提交防连点前端锁（`tpIsPaying`）及跳转确认页流程，用于完整跑通下单链路体验测试与产品走查验收。
 
 ---
 
-## 🛡️ 核心落地成果 ②：代码级产品体验自动化验收门禁
+## 3. 核心亮点 ② — 「产品定验收标准 + Vibe Coding 写巡检脚本」提效方法论
 
-在传统软件工程中，体验验收往往依赖人工“肉眼走查”，极易漏掉边缘按钮或特定分辨率下的排版穿透。本项目开创性地将**产品经理的需求边界与体验验收标准转化为 13 套 Python 静态代码扫描与端到端自动化测试脚本**，作为代码交付的门禁卫士。
+### 为什么要做“产品定义规则 + 脚本替人走查”
+
+在实际用 AI 辅助开发原型时，最消耗产品经理精力的并不是“让 AI 写出第一个界面”，而是**多轮局部微调后冒出来的体验回退**：
+* 某个弹窗关闭按钮删掉了绑定函数却没人发现；
+* 卡片角落还留着开发初期的 `href="#"` 或“敬请期待”；
+* 某个新按钮加了样式却忘了接 `tpToast` / `tpMToast` 反馈，用户点下去不知道成没成功；
+* 局部模板里手写了 `#111827` 或 `.style.background = ...`，一旦切换主题预设就会瞬间出现“深底深字”的视觉事故（比如我在实际走查中遇到的 VIP 权益条文字彻底看不见的问题）。
+
+对此，我整理出一套贴合产品经理日常工作流的方法：**把人肉测试的经验写死成 13 条明确的前端体验验收规则，用 Vibe Coding 快速生成 13 个轻量级 Python 静态巡检脚本，放在提交与验收前一键运行。脚本负责把全仓库上万行模板和脚本里的“可疑点”精准报出来，人只需要把注意力放在核查和修 Bug 上。**
+
+### 自动化体验验收闭环流程
 
 ```mermaid
 flowchart LR
-    subgraph 源代码资产 ["📁 源代码资产"]
-        S1["Theme 模板 (*.php)"]
-        S2["Core 插件 (*.php)"]
-        S3["交互逻辑 (*.js)"]
-        S4["样式资产 (*.css)"]
-    end
+    S1["AI 快速搭建与迭代页面原型"] --> S2["产品梳理 13 条体验验收红线"]
+    S2 --> S3["Vibe Coding 编写 Python 巡检脚本 (tools/)"]
+    S3 --> S4["一键扫描定位可疑文件与精确行号"]
+    S4 --> S5["人工复核疑点并集中修复缺陷"]
+    S5 --> S6["Playwright 核心视口抽检与报告归档"]
 
-    subgraph 自动化质检流水线 ["🤖 13 套 Python 自动化体验质检流水线 (tools/run_all_audits.py)"]
-        direction TB
-        T1["01_audit_clicks.py<br/>DOM 点击事件与未定义函数扫描器"]
-        T2["02_audit_fake_ajax.py<br/>后端 AJAX 行为真实性扫描器"]
-        T3["03_audit_deep_comprehensive.py<br/>选择器与 DOM 事件穿透关联审计"]
-        T4["05_analyze_clicks_deep.py<br/>Toast 交互反馈一致性审计"]
-        T5["06_run_frontend_test_suite.py<br/>Playwright E2E 无头浏览器视觉门禁"]
-        T6["07_audit_js_mutations.py<br/>DOM Style 样式突变治理扫描器"]
-        T7["08_audit_color_vars.py<br/>CSS 变量与硬编码色值收敛扫描器"]
-    end
-
-    subgraph 质检战果与度量 ["📈 质检战果与量化指标"]
-        R1["✅ 拦截并清零 26 处 Dead Button"]
-        R2["✅ 拦截并清零 6 处空链接 / 假跳转"]
-        R3["✅ 治理收敛 52 处 JS 样式突变"]
-        R4["✅ 收敛治理 717 处硬编码颜色"]
-        R5["✅ 101 个接口真实持久化率 93.0%"]
-        R6["✅ 11 大电商核心场景 100% 通过"]
-    end
-
-    S1 --> T1 & T2 & T7
-    S2 --> T2 & T3 & T4
-    S3 --> T1 & T4 & T6
-    S4 --> T6 & T7
-    T1 & T2 & T3 & T4 & T5 & T6 & T7 --> R1 & R2 & R3 & R4 & R5 & R6
-
-    style T1 fill:#ef4444,color:#fff
-    style T2 fill:#f59e0b,color:#fff
-    style T5 fill:#10b981,color:#fff
-    style T7 fill:#2563eb,color:#fff
-    style R1 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
-    style R2 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
-    style R3 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
-    style R4 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
-    style R5 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
-    style R6 fill:#ecfdf5,stroke:#10b981,stroke-width:2px,color:#065f46
+    style S2 fill:#2563eb,color:#ffffff
+    style S3 fill:#0f172a,color:#ffffff
+    style S4 fill:#f59e0b,color:#ffffff
+    style S5 fill:#10b981,color:#ffffff
 ```
 
-### 📊 自动化门禁核心拦截与治理指标 (Measurable Impact)
+### 在原型迭代中拦截并解决的关键问题
 
-| 审计维度 | 扫描检测工具 | 拦截治理成果与量化指标 | 业务与体验收益 |
+通过上述「脚本初筛扫描 + 人工逐项复核修复」流程，在本项目多轮交付迭代中累计定位并收敛了以下典型前端体验缺陷：
+
+| 体验隐患类别 | 对应巡检脚本 | 实际排查与治理成果 | 产品体验意义 |
 | :--- | :--- | :--- | :--- |
-| **死按钮扫描** | `01_audit_clicks.py` | **拦截并清零 26 处 Dead Button** | 消除买家端点不动、无反馈的死卡片，消除挫败感 |
-| **死链接治理** | `01_audit_clicks.py` | **拦截并修复 6 处空链接 (`href="#"`)** | 彻底根除假链接，所有入口均有明确的目的地页面 |
-| **假接口审计** | `02_audit_fake_ajax.py` | **审计 101 个 Handler，真实持久化率 93.0%** | 杜绝仅在前端弹成功却未写入数据库的“伪操作” |
-| **事件穿透** | `03_audit_deep_comprehensive.py` | **穿透覆盖 875 个 DOM ID 与选择器关联** | 跨 PHP 服务端渲染层与客户端脚本层建立事件闭环 |
-| **即时反馈** | `05_analyze_clicks_deep.py` | **统领 PC/Mobile 全局 Toast 提示点位** | 保证收藏、复制、加入购物车等动作 100% 有即时反馈 |
-| **样式突变** | `07_audit_js_mutations.py` | **收敛 52 处 JS 行内 `style.*` 脏赋值** | 将状态切换规范为 `.active` 原子类，防止样式塌陷 |
-| **色值收敛** | `08_audit_color_vars.py` | **治理 717 处硬编码色值，纳入统一设计变量** | 防止黑底黑字等低对比度视觉缺陷，满足 WCAG 2.1 AA |
-| **E2E 视觉回归** | `06_run_frontend_test_suite.py` | **全流程 11 大业务场景 100% 通过 (11/11 Passed)** | 0 网络请求阻塞，浏览器 Console Error 0 容忍交付 |
+| **无响应死按钮 & 占位文案** | [`01_audit_clicks.py`](tools/01_audit_clicks.py) | 累计排查并修复 **26 处**无响应按钮，清除“开发中 / 敬请期待”等未完工占位文本 | 消除页面中“看着能点、实际毫无反应”的断头交互 |
+| **空链接 / 假跳转** | [`01_audit_clicks.py`](tools/01_audit_clicks.py) | 拦截并修复 **6 处**无有效事件的纯空链接（`href="#"`、`javascript:void(0)`） | 保证所有可点击导航与链接都有明确去向或交互承接 |
+| **JS 硬改行内样式瑕疵** | [`07_audit_js_mutations.py`](tools/07_audit_js_mutations.py) | 定位并收敛 **52 处**脚本直接写死 `.style.background` / `.style.color` 等行内样式突变 | 推动选中态收口为 `.active` 状态类，减少状态残留与样式打架 |
+| **色值混乱与撞色风险** | [`08_audit_color_vars.py`](tools/08_audit_color_vars.py)<br>[`13_patch_presets.py`](tools/13_patch_presets.py) | 盘点模板与样式中的硬编码色值（717 处记录清单），推动对齐 `--tp-*` 主题 CSS 变量并核查预设配色 | 防止深浅主题切换时出现文字与背景撞色、看不清字的问题 |
+| **假异步与反馈缺失** | [`02_audit_fake_ajax.py`](tools/02_audit_fake_ajax.py)<br>[`05_analyze_clicks_deep.py`](tools/05_analyze_clicks_deep.py) | 核查后台 AJAX 处理器数据落库与前端 `tpToast` / `tpMToast` 反馈覆盖 | 防止前端只弹 Mock 成功提示却未实际保存操作状态 |
+| **核心场景视口抽检** | [`06_run_frontend_test_suite.py`](tools/06_run_frontend_test_suite.py) | 覆盖桌面端与移动端 11 个关键页面基础回归，详见 [前端回归报告](docs/frontend-audit-report.md) | 及时捕获手机端金刚区错位、模板 PHP 警告与抽屉遮罩延迟 |
+
+> **工具边界说明（实事求是）**：`tools/` 目录下的静态脚本全部基于 Python 标准库文本与正则匹配实现，定位是**“低成本初筛预警雷达”**。对于通过外部 JS 事件委托动态绑定的按钮，静态正则会将其列入候选清单交由人工快速排除（不代替人工最终确认或端到端测试），以极低编写维护成本换取大范围漏检防线。
+
+### 13 条产品体验验收规则与脚本矩阵
+
+总入口脚本：[`tools/run_all_audits.py`](tools/run_all_audits.py)
+
+| 序号 | 巡检脚本 | 产品验收要防什么坑 |
+| :--- | :--- | :--- |
+| 01 | [`tools/01_audit_clicks.py`](tools/01_audit_clicks.py) | 扫描占位假交互文案、无绑定事件的 `href="#"` 空链接、悬空 `onclick` 函数及缺少事件标识的候选按钮 |
+| 02 | [`tools/02_audit_fake_ajax.py`](tools/02_audit_fake_ajax.py) | 检查后端 AJAX 处理函数是否包含实际数据库/状态写入逻辑，防“只弹提示不保存”的假功能 |
+| 03 | [`tools/03_audit_deep_comprehensive.py`](tools/03_audit_deep_comprehensive.py) | 跨 PHP 模板与 JS 脚本排查页面 ID、选择器与点击监听器的对应覆盖情况 |
+| 04 | [`tools/04_deep_audit.py`](tools/04_deep_audit.py) | 按“选品 → 加购 → 结算 → 会员 → 客服”全链路节点清点关键前端模板覆盖情况 |
+| 05 | [`tools/05_analyze_clicks_deep.py`](tools/05_analyze_clicks_deep.py) | 统计全站 PC 端 `tpToast` 与移动端 `tpMToast` 提示分布，防止交互操作无反馈 |
+| 06 | [`tools/06_run_frontend_test_suite.py`](tools/06_run_frontend_test_suite.py) | 可选的 Playwright 无头浏览器抽检，验证本地服务在线时核心页面渲染与控制台报错 |
+| 07 | [`tools/07_audit_js_mutations.py`](tools/07_audit_js_mutations.py) | 抓出脚本里直接赋值 `element.style.*` 的写法，督促统一用 `.active` 类管理状态 |
+| 08 | [`tools/08_audit_color_vars.py`](tools/08_audit_color_vars.py) | 扫描模板与样式中未收口的十六进制硬编码色值，推进 `--tp-*` 设计变量标准化 |
+| 09 | [`tools/09_fix_hovers.py`](tools/09_fix_hovers.py) | 检查首页、分类页、商详页等桌面模板中的 `transition` 过渡动效覆盖情况 |
+| 10 | [`tools/10_fix_pagination.py`](tools/10_fix_pagination.py) | 核对列表与分类归档页分页链接及 `paged` 参数，防止翻页丢筛选或报错 |
+| 11 | [`tools/11_modernize_pdp.py`](tools/11_modernize_pdp.py) | 核查桌面与移动端商详页中的主图画廊、SKU/Swatch 选择器与加购触点完整度 |
+| 12 | [`tools/12_patch_header.py`](tools/12_patch_header.py) | 核查 [`tradepro/header.php`](tradepro/header.php) 的 `viewport` 适配标签与全局动态配色变量输出 |
+| 13 | [`tools/13_patch_presets.py`](tools/13_patch_presets.py) | 核查 [`tradepro/inc/admin-options.php`](tradepro/inc/admin-options.php) 配色预设方案，辅助排查文本对比度撞色隐患 |
 
 ---
 
-## 🧰 13 套 Python 自动化质检工具矩阵
+## 4. 本地运行体验巡检脚本 (Quick Start)
 
-本项目将全部质检工具归集于 `tools/` 目录下，支持独立执行与一键全量流水线串行验收：
-
-```text
-tools/
-├── run_all_audits.py               # ⭐ 自动化体验质检流水线总调度入口 (一键运行全量 13 项门禁)
-├── 01_audit_clicks.py              # ① DOM 点击事件与未定义函数扫描器 (拦截死按钮/死链接/占位交互)
-├── 02_audit_fake_ajax.py           # ② 后端 AJAX 持久化真实性检验工具 (拦截未写库 Mock 伪接口)
-├── 03_audit_deep_comprehensive.py  # ③ 全局选择器与 DOM 事件穿透关联审计器
-├── 04_deep_audit.py                # ④ 买家动线与全生命周期交互闭环扫描器
-├── 05_analyze_clicks_deep.py       # ⑤ 全局轻量级反馈 (Toast) 调用一致性审计器
-├── 06_run_frontend_test_suite.py   # ⑥ Playwright E2E 无头浏览器端到端视觉与控制台门禁
-├── 07_audit_js_mutations.py        # ⑦ DOM Inline Style 样式突变治理扫描器
-├── 08_audit_color_vars.py          # ⑧ CSS 设计变量与硬编码色值收敛扫描器
-├── 09_fix_hovers.py                # ⑨ 交互悬停动效与 Transition 过渡属性自动化检测器
-├── 10_fix_pagination.py            # ⑩ 路由与分页状态参数一致性质检工具
-├── 11_modernize_pdp.py             # ⑪ PDP 动态选品画廊与多维变体规格质检器
-├── 12_patch_header.py              # ⑫ 响应式视口断点与吸顶导航样式隔离质检器
-└── 13_patch_presets.py             # ⑬ 全局高奢品牌调色盘预设校验与对比度门禁
-```
-
-### ⚡ 运行体验质检流水线 (Quick Start)
-
-仅需一句命令，即可完成全部 13 项体验质量门禁的代码走查：
+静态巡检脚本仅依赖 **Python 3.8+ 标准库**，克隆仓库后无需安装任何第三方库、也无需启动 WordPress 环境即可秒级执行：
 
 ```bash
-# 执行全量自动化质量验收流水线
+# 一键运行全部 13 条前端体验巡检脚本
 python tools/run_all_audits.py
+
+# 或针对专项体验问题单独扫描
+python tools/01_audit_clicks.py       # 扫描占位文案、空链接与可疑按钮
+python tools/02_audit_fake_ajax.py    # 扫描后端 AJAX 处理器的实际写入情况
+python tools/07_audit_js_mutations.py # 扫描 JS 直接改写行内 style 的样式瑕疵
+python tools/08_audit_color_vars.py   # 统计模板与样式中的硬编码色值分布
 ```
 
-终端将打印如下专业流水线日志：
-```text
-================================================================================
-🚀 TradePro 跨境交易系统 - 13 套 Python 自动化体验质检门禁流水线启动
-================================================================================
-[01/13] 正在执行: 01_audit_clicks.py (DOM 点击事件与未定义函数扫描器)...
-    [*] 质检总结: 假交互=0 | 死链=0 | 悬空函数=0 | 死按钮=0
-[02/13] 正在执行: 02_audit_fake_ajax.py (后端 AJAX 行为真实性扫描器)...
-    [*] 真实持久化率: 93.0%
-...
-================================================================================
-📊 TradePro 全量体验自动化质检流水线执行总结
-================================================================================
-[*] 扫描套件数量: 13 套
-[*] 通过门禁数量: 13 / 13 (通过率: 100.0%)
-[*] 核心质量指标: 26 处死按钮清零 | 6 处空链接修复 | 52 处 JS 样式突变收敛 | 717 处色值入池
-[*] 耗时统计: 4.19 秒
-[*] 最终交付裁定: 🟢 PRODUCTION READY (零死链、零假交互、高内聚闭环)
-================================================================================
-```
+> 说明：[`tools/06_run_frontend_test_suite.py`](tools/06_run_frontend_test_suite.py) 依赖可选的 `playwright` 与本地预览地址（可通过环境变量 `TP_BASE_URL` 指定）；若当前环境未安装 Playwright 或未开启本地站点，脚本会自动安全跳过并提示查看离线归档的 [`docs/frontend-audit-report.md`](docs/frontend-audit-report.md)。
 
 ---
 
-## 📂 项目工程目录指南
+## 5. 仓库目录导览与脱敏说明
 
-本开源仓库经过深度精简与脱敏处理，排除了庞大的第三方 WordPress 官方内核二进制文件与历史凭证，聚焦展示**纯净的定制化工程源码与自动化测试套件**：
+### 目录结构
 
 ```text
 tradepro-commerce-audit/
-├── .gitignore                      # 工业级排除规则 (排除官方内核、SQLite数据库、历史敏感凭证)
-├── LICENSE                         # MIT 开源许可证
-├── README.md                       # 项目工程与产品说明文档 (本文件)
-├── PROJECT_MODULES.md              # 系统架构详细模块清单
+├── README.md                         # 项目说明文档（产品视角与自动化验收方法论）
+├── PROJECT_MODULES.md                # 主题与演示插件功能模块索引
+├── LICENSE                           # MIT 开源许可证
+├── .gitignore                        # 忽略规则（已排除 WordPress 内核、本地数据库与运行日志）
 │
-├── tools/                          # 🛠️ 13 套 Python 自动化质检工具集
-│   ├── run_all_audits.py           # 一键全量流水线执行器
-│   └── 01_audit_clicks.py ~ 13_... # 各专项静态扫描与质检脚本
+├── tools/                            # 13 套 Python 体验巡检脚本与一键执行入口
+│   ├── run_all_audits.py             # 全量巡检流水线总入口
+│   └── 01_audit_clicks.py ~ 13_...   # 分项规则扫描脚本
 │
-├── tradepro/                       # 🎨 核心定制出海主题代码 (Theme)
-│   ├── template-cashier.php        # 💳 核心组件: 独立多通道收银台 (Stripe/PayPal 双模网关)
-│   ├── template-cart.php           # 🛒 购物车与顺丰阶梯免邮进度条
-│   ├── template-checkout.php       # 📝 国际地址与物流结算单
-│   ├── template-community.php      # ✨ 买家种草社区瀑布流与达人带货卡片
-│   ├── functions.php               # ⚡ 订单双写同步、AJAX 路由分发与资产调度
+├── tradepro/                         # 移动端与桌面端前端展示主题原型
+│   ├── template-cashier.php          # 多支付方式交互与沙箱演示收银台
+│   ├── template-thankyou.php         # 模拟下单完成确认页
+│   ├── header.php                    # 全局响应视口配置与主题配色变量注入
+│   ├── inc/admin-options.php         # 主题配色预设配置
 │   └── template-parts/
-│       ├── mobile/
-│       │   ├── mobile-sku-drawer.php # 📱 核心组件: 底部多规格 SKU 动态选品抽屉
-│       │   ├── mobile-nav-bar.php    # 📱 移动端沉浸式底部导航
-│       │   └── view-pdp.php          # 📱 移动端详情页视口渲染
-│       ├── desktop/
-│       │   └── view-pdp-desktop.php  # 🖥️ PC 桌面端 55% 画廊与极简高奢详情
-│       └── live-chat.php             # 🎧 全站即时在线客服悬浮窗与买家端消息流
+│       └── mobile/
+│           ├── view-pdp.php          # 移动端商详主视口与底部安全区操作栏
+│           ├── mobile-sku-drawer.php # 单手半屏动态 SKU 选品抽屉
+│           └── view-checkout.php     # 移动端精简确认订单页
 │
-├── tradepro-core/                  # ⚙️ 核心中台管理插件 (Plugin)
-│   ├── tradepro-core.php           # 插件主入口与专用表初始化注册
-│   └── inc/
-│       ├── admin-ajax-handlers.php # 🔄 101 个核心异步业务接口处理器
-│       ├── admin-orders-hub.php    # 📦 订单管理枢纽 (履约发货/运单号追踪/即时Tab过滤)
-│       ├── admin-service-hub.php   # 💬 客服会话工作台 (多买家动态轮询/话术库/会话归档)
-│       ├── admin-finance-hub.php   # 💰 财务与收益大屏 (对账/GMV流水/客单价分析)
-│       ├── admin-analytics-hub.php # 📈 流量与转化漏斗分析中台
-│       └── class-tp-db-tables.php  # 🗄️ 专用高性能 SQL 表 (wp_tp_orders) 驱动引擎
+├── tradepro-core/                    # 后台演示中台插件（订单/客服/营销交互联调演示）
 │
-└── docs/                           # 📚 深度产品与质量验收文档
-    ├── frontend-audit-report.md    # 自动化回归与视觉质检报告
-    ├── manual-qa-checklist.md      # 独立站新手手动测试验收清单 (5大任务/20个动作)
-    └── product-commercialization.md# DTC 品牌出海商业化售卖方案
+└── docs/                             # 产品验收与复盘过程文档
+    ├── frontend-audit-report.md      # 核心页面自动化回归与视觉质检记录
+    ├── manual-qa-checklist.md        # 人工走查测试验收清单
+    └── product-commercialization.md  # 项目产品梳理与包装方案记录
 ```
 
----
+### 脱敏与原型声明
 
-## 🔒 安全合规与脱敏说明 (Security & Data Sanitization)
-
-* **凭据与私钥隔离**：本项目已严格遵循安全审计标准，所有第三方支付接口（Stripe Secret Key / PayPal Client ID）均采用沙箱占位或环境变量隔离，绝无真实商业密钥入库。
-* **数据库轻量化**：已将包含测试买家真实订单与密码信息的 SQLite/MySQL 本地文件通过 `.gitignore` 彻底剔除。
-* **服务端防注入与鉴权**：后端 AJAX 端点全面贯彻 `check_ajax_referer`、`current_user_can('manage_options')` 权限校验与 `wp_kses_post` / `esc_html` 输入过滤，满足企业级安全合规。
+* 已通过 [`.gitignore`](.gitignore) 剔除庞杂的标准 WordPress 官方程序内核、本地 SQLite 数据库文件、临时抓取目录及各类运行时日志与本地配置，仅保留轻量定制模板、演示插件代码、文档与 Python 巡检脚本。
+* 仓库内收银台及订单状态流转仅用于前端交互链路与沙箱演示，不存在任何真实商户支付私钥或线上生产凭据。
 
 ---
 
-## 🤝 关于作者与求职意向 (About Me)
+## 6. 关于作者
 
-我是一名具备**全栈工程底色与深度商业化视野的高级产品经理 / 架构型工程师**：
-* **在产品端**：善于抓住核心商业转化漏斗（如移动端 SKU 选品抽屉提升加购率、多通道收银台降低弃单率），以数据驱动与极简美学做深 DTC 出海业务闭环；
-* **在工程与质量端**：坚持“工具优于流程，代码守护体验”，自主编写 Python AST 静态质检脚本与自动化门禁，用严密的工程化手段解决传统业务中最易被忽视的死角与体验断层。
+专注于**移动端交易转化体验设计**与**用 AI / Vibe Coding 自建提效工具解决实际交付问题**的产品经理。习惯站在用户真实触点与团队交付质量边界之间找杠杆——既能亲手梳理复杂业务流与移动端交互细节，也能把日常验收规范沉淀为可复用的自动化检查脚本。
 
-* **GitHub 仓库**：[https://github.com/fdehub/tradepro-commerce-audit](https://github.com/fdehub/tradepro-commerce-audit)  
-* **欢迎沟通**：期待与关注出海交易体验、对产品质量有极致追求的团队深度合作！
+* **GitHub 仓库**：[https://github.com/fdehub/tradepro-commerce-audit](https://github.com/fdehub/tradepro-commerce-audit)
 
 ---
 
